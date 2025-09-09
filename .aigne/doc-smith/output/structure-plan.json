@@ -1,0 +1,188 @@
+[
+  {
+    "title": "Overview",
+    "description": "Provides a high-level introduction to Express, its philosophy, core features, and how to navigate the documentation.",
+    "path": "/overview",
+    "parentId": null,
+    "sourceIds": [
+      "Readme.md",
+      "package.json",
+      "lib/express.js",
+      "lib/application.js"
+    ]
+  },
+  {
+    "title": "Getting Started",
+    "description": "Guides you through the initial steps of setting up a project, installing Express, and running your first application.",
+    "path": "/getting-started",
+    "parentId": null,
+    "sourceIds": [
+      "Readme.md",
+      "package.json"
+    ]
+  },
+  {
+    "title": "Installation",
+    "description": "Step-by-step instructions on how to install Express into your Node.js project.",
+    "path": "/getting-started/installation",
+    "parentId": "/getting-started",
+    "sourceIds": [
+      "Readme.md",
+      "package.json"
+    ]
+  },
+  {
+    "title": "Quick Start",
+    "description": "Create and run your first 'Hello World' application and learn how to use the application generator for a boilerplate project.",
+    "path": "/getting-started/quick-start",
+    "parentId": "/getting-started",
+    "sourceIds": [
+      "Readme.md"
+    ]
+  },
+  {
+    "title": "API Reference",
+    "description": "Detailed documentation for the Express API, covering the application, request, response, and router objects.",
+    "path": "/api-reference",
+    "parentId": null,
+    "sourceIds": [
+      "lib/express.js",
+      "lib/application.js",
+      "lib/request.js",
+      "lib/response.js",
+      "lib/utils.js"
+    ]
+  },
+  {
+    "title": "Application",
+    "description": "Covers the `app` object, its properties, methods for routing, middleware configuration, and application settings.",
+    "path": "/api-reference/application",
+    "parentId": "/api-reference",
+    "sourceIds": [
+      "lib/application.js",
+      "lib/express.js",
+      "lib/utils.js"
+    ]
+  },
+  {
+    "title": "Request",
+    "description": "Details the `request` object, which represents the HTTP request and has properties for the query string, parameters, body, headers, and more.",
+    "path": "/api-reference/request",
+    "parentId": "/api-reference",
+    "sourceIds": [
+      "lib/request.js",
+      "lib/utils.js"
+    ]
+  },
+  {
+    "title": "Response",
+    "description": "Details the `response` object, which represents the HTTP response an Express app sends when it receives an HTTP request.",
+    "path": "/api-reference/response",
+    "parentId": "/api-reference",
+    "sourceIds": [
+      "lib/response.js",
+      "lib/utils.js",
+      "lib/view.js"
+    ]
+  },
+  {
+    "title": "Router",
+    "description": "Explains how to use the `Router` object to create modular, mountable route handlers for your application.",
+    "path": "/api-reference/router",
+    "parentId": "/api-reference",
+    "sourceIds": [
+      "lib/express.js",
+      "lib/application.js"
+    ]
+  },
+  {
+    "title": "Guides",
+    "description": "Practical, task-based guides for common scenarios and advanced topics in Express development.",
+    "path": "/guides",
+    "parentId": null,
+    "sourceIds": [
+      "Readme.md",
+      "lib/application.js",
+      "lib/view.js",
+      "lib/express.js"
+    ]
+  },
+  {
+    "title": "Routing",
+    "description": "A deep dive into how routing works in Express, from basic routes and methods to advanced techniques with route handlers and middleware.",
+    "path": "/guides/routing",
+    "parentId": "/guides",
+    "sourceIds": [
+      "lib/application.js",
+      "Readme.md"
+    ]
+  },
+  {
+    "title": "Writing Middleware",
+    "description": "Learn how to write and use custom middleware to handle requests, modify responses, and add functionality to your application.",
+    "path": "/guides/writing-middleware",
+    "parentId": "/guides",
+    "sourceIds": [
+      "lib/application.js",
+      "benchmarks/middleware.js"
+    ]
+  },
+  {
+    "title": "Using Template Engines",
+    "description": "Learn how to integrate and use template engines like EJS or Pug to render dynamic views and HTML pages.",
+    "path": "/guides/using-template-engines",
+    "parentId": "/guides",
+    "sourceIds": [
+      "lib/view.js",
+      "lib/application.js",
+      "Readme.md"
+    ]
+  },
+  {
+    "title": "Serving Static Files",
+    "description": "Explains how to use the built-in `express.static` middleware to serve static assets like images, CSS, and client-side JavaScript.",
+    "path": "/guides/serving-static-files",
+    "parentId": "/guides",
+    "sourceIds": [
+      "lib/express.js",
+      "Readme.md"
+    ]
+  },
+  {
+    "title": "Community & Contributing",
+    "description": "Information on how to contribute to Express, report issues, and connect with the community.",
+    "path": "/community",
+    "parentId": null,
+    "sourceIds": [
+      "Readme.md",
+      "SECURITY.md"
+    ]
+  },
+  {
+    "title": "Contributing Guide",
+    "description": "Guidelines and technical details on how to contribute code, documentation, and tests to the Express project.",
+    "path": "/community/contributing",
+    "parentId": "/community",
+    "sourceIds": [
+      "Readme.md"
+    ]
+  },
+  {
+    "title": "Security Policies",
+    "description": "Procedures for reporting security vulnerabilities and the project's official disclosure policy.",
+    "path": "/community/security",
+    "parentId": "/community",
+    "sourceIds": [
+      "SECURITY.md"
+    ]
+  },
+  {
+    "title": "Release History",
+    "description": "A detailed log of all changes, new features, and bug fixes for each version of Express.",
+    "path": "/release-history",
+    "parentId": null,
+    "sourceIds": [
+      "History.md"
+    ]
+  }
+]
