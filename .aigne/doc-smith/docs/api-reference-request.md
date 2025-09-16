@@ -1,140 +1,252 @@
 # Request
 
-The `req` object represents the HTTP request and provides properties for accessing the request query string, parameters, body, HTTP headers, and more. In Express applications, this object is conventionally named `req` and is passed as the first argument to middleware and route handlers.
+The `req` object represents the HTTP request and has properties for the request query string, parameters, body, HTTP headers, and so on. In this documentation, `req` is the conventional name for the request object passed to a middleware function or route handler. By default, Express enhances Node's `http.IncomingMessage` by adding helpful properties and methods.
 
-Technically, the `req` object is an extension of Node.js's `http.IncomingMessage` prototype, enhanced with additional properties and methods for convenience in a web framework context.
-
-For details on how Express handles routing and directs requests to the appropriate handlers, see the [Routing guide](./guides-routing.md). To understand how to formulate and send a response, refer to the [Response API Reference](./api-reference-response.md).
+This object allows you to inspect incoming data from the client, including URL parameters, query strings, POST bodies, and HTTP headers. For details on how Express sends data back to the client, see the [Response](./api-reference-response.md) documentation.
 
 ## Properties
 
-The `req` object includes a variety of properties that provide information about the incoming request. Below is a summary of the most commonly used properties.
+This section details the properties available on the request object.
 
-| Property | Description |
-|---|---|
-| `req.path` | Contains the path part of the request URL. |
-| `req.hostname` | Contains the hostname from the "Host" HTTP header. |
-| `req.host` | Contains the host (hostname and port) from the "Host" HTTP header. |
-| `req.protocol` | The request protocol string, either `http` or `https`. |
-| `req.secure` | A boolean that is `true` if `req.protocol` is `https`. |
-| `req.ip` | The remote IP address of the request. |
-| `req.ips` | An array of IP addresses from the `X-Forwarded-For` header when `trust proxy` is enabled. |
-| `req.query` | An object containing the parsed query string, defaulting to `{}`. |
-| `req.subdomains` | An array of subdomains in the domain name of the request. |
-| `req.fresh` | A boolean indicating if the request is "fresh" (cache is still valid). |
-| `req.stale` | A boolean indicating if the request is "stale" (opposite of `req.fresh`). |
-| `req.xhr` | A boolean that is `true` if the `X-Requested-With` header is "XMLHttpRequest". |
+### req.app
 
-### Example: Accessing Request Properties
+This property holds a reference to the instance of the Express application that is using the middleware. It's useful for accessing application-level settings within your route handlers.
 
-```javascript Request Properties icon=logos:javascript
-// Example request: GET https://api.example.co.uk/users/profile?active=true
-// Headers: Host: api.example.co.uk, X-Requested-With: XMLHttpRequest
-
-app.get('/users/profile', (req, res) => {
-  console.log(req.path);       // "/users/profile"
-  console.log(req.hostname);   // "api.example.co.uk"
-  console.log(req.protocol);   // "https"
-  console.log(req.secure);     // true
-  console.log(req.query);      // { active: 'true' }
-  console.log(req.subdomains); // ["api"]
-  console.log(req.xhr);        // true
+```javascript app.js
+app.get('/view-settings', (req, res) => {
+  const trustProxy = req.app.get('trust proxy');
+  res.send(`Trust Proxy setting is: ${trustProxy}`);
 });
 ```
-Note: The behavior of properties like `req.ip`, `req.ips`, `req.hostname`, and `req.protocol` can be configured with the application's `trust proxy` setting.
+
+### req.baseUrl
+
+The URL path on which a router instance was mounted. The `req.baseUrl` is similar to `app.mountpath`, except `app.mountpath` returns the matched path pattern.
+
+### req.body
+
+Contains key-value pairs of data submitted in the request body. By default, it is `undefined`, and is populated when you use body-parsing middleware such as `express.json()` or `express.urlencoded()`.
+
+### req.cookies
+
+When using cookie-parser middleware, this property is an object that contains cookies sent by the request. If the request contains no cookies, it defaults to `{}`.
+
+### req.fresh
+
+Indicates if the request is "fresh." It is the opposite of `req.stale`. It is `true` if the client's cache is still valid. This is determined by comparing the request's `If-None-Match` / `If-Modified-Since` headers with the response's `ETag` / `Last-Modified` headers.
+
+```javascript icon=logos:javascript
+// Returns true if the client has the latest version
+if (req.fresh) {
+  res.sendStatus(304); // Not Modified
+} else {
+  // Send the resource
+  res.send(resource);
+}
+```
+
+### req.host
+
+Contains the host derived from the `Host` HTTP header. When the `trust proxy` setting is enabled, this property will instead use the value from the `X-Forwarded-Host` header, if present.
+
+```javascript icon=logos:javascript
+// Host: "example.com:3000"
+console.log(req.host); // "example.com:3000"
+```
+
+### req.hostname
+
+Contains the hostname derived from the `Host` HTTP header. This is `req.host` without the port number. When the `trust proxy` setting is enabled, this property will instead use the value from the `X-Forwarded-Host` header, if present.
+
+```javascript icon=logos:javascript
+// Host: "example.com:3000"
+console.log(req.hostname); // "example.com"
+```
+
+### req.ip
+
+Contains the remote IP address of the request. When the `trust proxy` setting is enabled, the value of this property is derived from the left-most entry in the `X-Forwarded-For` header.
+
+### req.ips
+
+When the `trust proxy` setting is true, this property contains an array of IP addresses specified in the `X-Forwarded-For` request header. Otherwise, it contains an empty array.
+
+### req.method
+
+The HTTP method of the request, in uppercase. For example: `GET`, `POST`, `PUT`.
+
+### req.originalUrl
+
+This property is much like `req.url`; however, it retains the original request URL, allowing you to rewrite `req.url` freely for internal routing purposes. For example, the “mounting” feature of `app.use()` will rewrite `req.url` to strip the mount point.
+
+### req.params
+
+An object containing properties mapped to the named route “parameters”. For example, if you have the route `/user/:name`, then the `name` property is available as `req.params.name`.
+
+### req.path
+
+Contains the path part of the request URL. This is derived from `url.parse(req.url).pathname`.
+
+```javascript icon=logos:javascript
+// Request to http://example.com/users?sort=desc
+console.log(req.path); // "/users"
+```
+
+### req.protocol
+
+Contains the request protocol string, either `http` or `https`. When the `trust proxy` setting is enabled, it will trust the `X-Forwarded-Proto` header and use its value.
+
+### req.query
+
+This property is an object containing a property for each query string parameter in the route. If there is no query string, it is an empty object, `{}`. This property is populated by the "query parser" application setting.
+
+```javascript icon=logos:javascript
+// GET /search?q=tobi+ferret
+req.query.q
+// => "tobi ferret"
+```
+
+### req.route
+
+Contains the currently-matched route, a string.
+
+### req.secure
+
+A Boolean that is `true` if a TLS connection is established (`req.protocol` is `https`), and `false` otherwise.
+
+### req.stale
+
+Indicates if the request is "stale." It is the opposite of `req.fresh`.
+
+### req.subdomains
+
+An array of subdomains in the domain name of the request. The application property `subdomain offset` is used for determining the beginning of the subdomain segments.
+
+```javascript icon=logos:javascript
+// Host: "tobi.ferrets.example.com"
+// With default 'subdomain offset' of 2
+console.log(req.subdomains); // ['ferrets', 'tobi']
+```
+
+### req.xhr
+
+A Boolean property that is `true` if the request’s `X-Requested-With` header field is `XMLHttpRequest`, indicating that the request was issued by a client library such as jQuery.
 
 ## Methods
 
-The `req` object also provides methods to inspect request headers and content characteristics.
+This section details the methods available on the request object.
 
-### req.get(name)
+### req.accepts(types)
 
-Returns the value of the specified HTTP request header field. The `name` is case-insensitive. It is aliased as `req.header(name)`.
+Checks if the specified content types are acceptable, based on the request’s `Accept` HTTP header field. The method returns the best match, or if none of the specified content types is acceptable, returns `undefined` (in which case, you should respond with `406 "Not Acceptable"`).
 
-The `Referrer` and `Referer` fields are interchangeable.
+<x-field data-name="types" data-type="String|Array" data-required="true" data-desc="A single MIME type string, an extension name like 'html', a comma-delimited list, or an array of types."></x-field>
 
-```javascript req.get() Example icon=logos:javascript
-// Get the Content-Type header
-const contentType = req.get('Content-Type');
-// => "application/json"
+**Returns**
 
-// Get the Referer header (handles both spellings)
-const referrer = req.get('Referrer');
-// => "http://example.com/previous-page"
+<x-field data-name="bestMatch" data-type="String|undefined" data-desc="The best matching content type or undefined if no match is found."></x-field>
 
-// Get a non-existent header
-const something = req.get('Something');
-// => undefined
-```
+**Examples**
 
-### req.accepts(type)
-
-Checks if the specified content `type`(s) are acceptable, based on the request's `Accept` HTTP header field. It returns the best match, or `false` if none of the types are acceptable.
-
-The `type` value can be a single MIME type string, an extension name, a comma-delimited list, or an array.
-
-```javascript req.accepts() Example icon=logos:javascript
-// Accept header: text/html, application/json;q=0.9, image/webp, */*;q=0.8
-
-// Check for a single type
+```javascript Request with Accept header icon=logos:javascript
+// Accept: text/html
 req.accepts('html');
 // => "html"
 
-// Check a list of types
+// Accept: text/*, application/json
+req.accepts('json');
+// => "json"
+
 req.accepts(['json', 'text']);
 // => "json"
 
-// Check for an unacceptable type
 req.accepts('image/png');
-// => false
+// => undefined
 ```
 
-### req.is(type)
+### req.acceptsCharsets(charsets)
 
-Returns the matching content type if the incoming request's `Content-Type` HTTP header field matches the given MIME `type`. If the request has no body, it returns `null`. Otherwise, it returns `false`.
+Checks if the specified character sets are acceptable, based on the request's `Accept-Charset` HTTP header field.
 
-You can use wildcards (`*`) in the type string.
+### req.acceptsEncodings(encodings)
 
-```javascript req.is() Example icon=logos:javascript
-// Request with Content-Type: text/html; charset=utf-8
+Checks if the specified encodings are acceptable, based on the request's `Accept-Encoding` HTTP header field.
 
-req.is('html');
-// => "html"
+### req.acceptsLanguages(languages)
 
-req.is('text/html');
-// => "text/html"
+Checks if the specified languages are acceptable, based on the request's `Accept-Language` HTTP header field.
 
-req.is('text/*');
-// => "text/html"
+### req.get(name)
 
-req.is('json');
-// => false
+Returns the specified HTTP request header field. The `Referrer` and `Referer` fields are interchangeable. This method is also aliased as `req.header(name)`.
+
+<x-field data-name="name" data-type="String" data-required="true" data-desc="The name of the HTTP header field."></x-field>
+
+**Returns**
+
+<x-field data-name="headerValue" data-type="String|undefined" data-desc="The value of the header field, or undefined if not set."></x-field>
+
+**Example**
+
+```javascript icon=logos:javascript
+req.get('Content-Type');
+// => "text/plain"
+
+req.get('Referrer');
+// => "http://example.com/"
 ```
 
-### Other Acceptance Methods
+### req.is(types)
 
-Express provides several other methods for content negotiation based on `Accept-*` headers:
+Returns the matching content type if the incoming request’s `Content-Type` HTTP header field matches the MIME type specified by the `type` parameter. If the request has no body, it returns `null`. Returns `false` otherwise.
 
-- `req.acceptsCharsets()`: Checks if the specified charsets are acceptable.
-- `req.acceptsEncodings()`: Checks if the specified encodings are acceptable.
-- `req.acceptsLanguages()`: Checks if the specified languages are acceptable.
+<x-field data-name="types" data-type="String|Array" data-required="true" data-desc="A single MIME type string, an extension name, or an array of types."></x-field>
 
-These methods work similarly to `req.accepts()`.
+**Returns**
 
-```javascript Acceptance Methods Example icon=logos:javascript
-// Accept-Charset: utf-8, iso-8859-1;q=0.5
-req.acceptsCharsets('utf-8', 'sjis');
-// => "utf-8"
+<x-field data-name="match" data-type="String|false|null" data-desc="The matching type, false if no match, or null if no body is present."></x-field>
 
-// Accept-Encoding: gzip, deflate
-req.acceptsEncodings('gzip', 'br');
-// => "gzip"
+**Example**
 
-// Accept-Language: en;q=0.8, es
-req.acceptsLanguages('es', 'en');
-// => "es"
+```javascript Request with Content-Type header icon=logos:javascript
+// With Content-Type: text/html; charset=utf-8
+req.is('html');        // => "html"
+req.is('text/html');   // => "text/html"
+req.is('text/*');      // => "text/*"
+
+// When Content-Type is application/json
+req.is('json');        // => "json"
+req.is('html');        // => false
+```
+
+### req.range(size, [options])
+
+Parses the `Range` HTTP request header. The `size` argument is the maximum size of the resource.
+
+<x-field data-name="size" data-type="Number" data-required="true" data-desc="The total size of the resource being requested."></x-field>
+<x-field data-name="options" data-type="Object" data-required="false" data-desc="Optional configuration object.">
+  <x-field data-name="combine" data-type="Boolean" data-default="false" data-desc="Set to true to combine overlapping and adjacent ranges."></x-field>
+</x-field>
+
+**Returns**
+
+- `undefined` if the `Range` header is not present.
+- `-1` if the range is unsatisfiable.
+- `-2` if the header is syntactically invalid.
+- An `Array` of ranges, where each element is an object with `start` and `end` properties. The array also has a `type` property, which is usually `"bytes"`.
+
+**Example**
+
+```javascript icon=logos:javascript
+// Example Range header: bytes=0-50
+const ranges = req.range(1000);
+
+if (ranges && ranges.type === 'bytes') {
+  // ranges[0] will be { start: 0, end: 50 }
+  // Send back the specified range of the resource.
+}
 ```
 
 ---
 
-This covers the core properties and methods of the Express request object. With this knowledge, you can effectively inspect and handle incoming client requests. To learn how to construct and send responses, please proceed to the [Response object documentation](./api-reference-response.md).
+Now that you understand the request object, proceed to the [Response](./api-reference-response.md) documentation to learn how to construct and send responses to the client.

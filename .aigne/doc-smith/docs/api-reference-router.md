@@ -1,168 +1,175 @@
 # Router
 
-A router object is an isolated instance of middleware and routes. You can think of it as a “mini-application,” capable only of performing middleware and routing functions. Every Express application has a built-in app router.
+The `express.Router` class is a complete middleware and routing system; for this reason, it is often referred to as a “mini-app”. You can use a router to group route handlers for a particular part of your application, keeping your code modular and organized. 
 
-A router behaves like middleware itself, so you can use it as an argument to `app.use()` or as the handler of a route in another router.
+For a more conceptual overview and practical examples of routing, please refer to our [Routing Guide](./guides-routing.md).
 
-The top-level `express` object has a `Router()` method that creates a new `router` object.
+## Creating a Router
 
-Once you’ve created a router object, you can add middleware and HTTP method routes (such as `get`, `put`, `post`, and so on) to it just like an application.
+You create a new router object by calling the `express.Router()` function. 
 
-## express.Router([options])
-
-Creates a new router object.
-
-```javascript router.js title="Creating a Router" icon=logos:javascript
-var express = require('express');
-var router = express.Router();
+```javascript Creating a router instance icon=logos:javascript
+const express = require('express');
+const router = express.Router();
 ```
 
-The optional `options` parameter specifies the behavior of the router.
+The `express.Router()` function can accept an options object to customize its behavior.
 
-| Option            | Description                                                                                                                                                                                            |
-|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `caseSensitive`   | Enable case-sensitivity. Disabled by default, treating "/Foo" and "/foo" as the same. When enabled, paths are treated as case-sensitive.                                                                   |
-| `strict`          | Enable strict routing. Disabled by default, meaning the router treats "/foo" and "/foo/" as the same. When enabled, the trailing slash is significant.                                                    |
+<x-field data-name="options" data-type="object" data-required="false" data-desc="An optional object to configure the router's behavior.">
+  <x-field data-name="caseSensitive" data-type="boolean" data-default="false" data-desc="Enable case-sensitivity for paths. By default, '/Foo' and '/foo' are treated the same."></x-field>
+  <x-field data-name="mergeParams" data-type="boolean" data-default="false" data-desc="Preserve the req.params values from the parent router. If the parent and child have conflicting param names, the child's value takes precedence."></x-field>
+  <x-field data-name="strict" data-type="boolean" data-default="false" data-desc="Enable strict routing. If enabled, the router will not treat '/foo' and '/foo/' as the same path."></x-field>
+</x-field>
 
-## router.use([path], [function, ...] function)
+### Example with Options
 
-Uses the specified middleware function or functions, with an optional mount path that defaults to "/".
+Here is an example of creating a router that will inherit parameters from its parent router.
 
-This method is similar to `app.use()`. A simple example and use case is to create a middleware function for logging requests to the router.
+```javascript Router with mergeParams icon=logos:javascript
+// In posts.js
+// This router will have access to the :userId param from the parent
+const postsRouter = express.Router({ mergeParams: true });
 
-```javascript icon=logos:javascript
-var express = require('express');
-var router = express.Router();
+postsRouter.get('/', (req, res) => {
+  // req.params.userId is available here
+  res.send(`Posts for user ${req.params.userId}`);
+});
 
-// a middleware function with no mount path. This code is executed for every request to the router
-router.use(function (req, res, next) {
+// In app.js
+// Mount the postsRouter under a path with a parameter
+app.use('/users/:userId/posts', postsRouter);
+```
+
+## Router Methods
+
+A router object has methods for routing HTTP requests, attaching middleware, and creating sub-routers.
+
+### router.use([path], ...callbacks)
+
+This method mounts the specified middleware function(s) at the specified path. If the path is not specified, it defaults to `/`, meaning the middleware will be executed for every request to the router.
+
+This is the primary way to add middleware or to mount a sub-router.
+
+**Parameters**
+
+<x-field data-name="path" data-type="string" data-required="false" data-default="/" data-desc="The path at which to mount the middleware."></x-field>
+<x-field data-name="callbacks" data-type="function | function[]" data-required="true" data-desc="One or more middleware functions, or another router instance."></x-field>
+
+**Examples**
+
+A middleware function without a mount path. This code is executed for every request to the router.
+
+```javascript General Middleware icon=logos:javascript
+router.use((req, res, next) => {
   console.log('Time:', Date.now());
   next();
 });
+```
 
-// middleware sub-stack shows request info for any type of HTTP request to the /user/:id path
-router.use('/user/:id', function (req, res, next) {
+A middleware function mounted on the `/user/:id` path. This is executed for any HTTP method on this path.
+
+```javascript Path-Specific Middleware icon=logos:javascript
+router.use('/user/:id', (req, res, next) => {
   console.log('Request URL:', req.originalUrl);
   next();
-}, function (req, res, next) {
+}, (req, res, next) => {
   console.log('Request Type:', req.method);
   next();
 });
 ```
 
-You can also use `router.use()` to mount other routers, creating a modular structure for your application.
+Mounting another router as a sub-router.
 
-```javascript app.js title="Main Application File" icon=logos:javascript
-const express = require('express');
-const app = express();
+```javascript Mounting a Sub-Router icon=logos:javascript
+const userRouter = express.Router();
 
-const users = require('./routes/users');
-const products = require('./routes/products');
-
-// Mount the users router on the /users path
-app.use('/users', users);
-
-// Mount the products router on the /products path
-app.use('/products', products);
-
-app.listen(3000);
-```
-
-```javascript ./routes/users.js title="User Routes Module" icon=logos:javascript
-const express = require('express');
-const router = express.Router();
-
-// Define routes for users
-router.get('/', (req, res) => {
-  res.send('List of users');
+userRouter.get('/:id', (req, res) => {
+  res.send(`User profile for ${req.params.id}`);
 });
 
-router.get('/:id', (req, res) => {
-  res.send(`Details for user ${req.params.id}`);
-});
-
-module.exports = router;
+// Mount the user router on the /users path
+router.use('/users', userRouter);
 ```
 
-## router.param(name, callback)
+### router.METHOD(path, ...callbacks)
 
-Adds callback triggers to route parameters, where `name` is the name of the parameter and `callback` is the callback function. This is useful for pre-loading data or performing validations on a parameter.
+This method routes an HTTP request, where `METHOD` is the lowercase HTTP method of the request (e.g., `get`, `post`, `put`, `delete`, etc.).
 
-The callback function is executed once per request-response cycle, even if the parameter appears in multiple routes.
+**Parameters**
 
-```javascript icon=logos:javascript
-router.param('id', function (req, res, next, id) {
-  console.log('CALLED ONLY ONCE with id:', id);
-  // Here you could fetch the user from a database based on the ID
-  // and attach it to the request object.
-  req.userId = id;
+<x-field data-name="path" data-type="string" data-required="true" data-desc="The path for which the middleware function is invoked."></x-field>
+<x-field data-name="callbacks" data-type="function | function[]" data-required="true" data-desc="One or more middleware functions to handle the request."></x-field>
+
+**Example**
+
+```javascript Defining a GET route icon=logos:javascript
+router.get('/profile', (req, res) => {
+  res.send('User profile page.');
+});
+
+router.post('/login', (req, res) => {
+  // Handle login logic
+  res.json({ status: 'success' });
+});
+```
+
+### router.all(path, ...callbacks)
+
+This method is similar to `router.METHOD()`, but it matches all HTTP methods. It's useful for applying middleware to a specific path for all verb types.
+
+```javascript Using router.all icon=logos:javascript
+router.all('/secret', (req, res, next) => {
+  console.log('Accessing the secret section ...');
+  // Add authentication logic here
   next();
 });
-
-router.get('/user/:id', function (req, res, next) {
-  console.log('although this matches');
-  res.send('User ID is ' + req.userId);
-});
 ```
 
-## router.route(path)
+### router.route(path)
 
-Returns an instance of a single route, which can then be used to handle HTTP verbs with optional middleware. Using `router.route()` allows you to create chainable route handlers for a route path.
+Returns an instance of a single route, which can then be used to handle HTTP verbs with chainable route handlers. This avoids duplicating route names for different HTTP verbs.
 
-```javascript icon=logos:javascript
-var router = express.Router();
+**Example**
 
+```javascript Chainable Route Handlers icon=logos:javascript
 router.route('/users/:id')
-  .all(function (req, res, next) {
-    // runs for all HTTP verbs first
-    // think of it as route-specific middleware!
-    console.log('Accessing user:', req.params.id);
-    next();
+  .get((req, res) => {
+    res.send(`Get user with ID: ${req.params.id}`);
   })
-  .get(function (req, res, next) {
-    res.json({ user: req.params.id });
+  .put((req, res) => {
+    res.send(`Update user with ID: ${req.params.id}`);
   })
-  .put(function (req, res, next) {
-    // just an example of maybe updating the user
-    res.send('User updated');
-  })
-  .post(function (req, res, next) {
-    next(new Error('not implemented'));
-  })
-  .delete(function (req, res, next) {
-    res.send('User deleted');
+  .delete((req, res) => {
+    res.send(`Delete user with ID: ${req.params.id}`);
   });
 ```
 
-## router.all(path, [callback, ...] callback)
+### router.param(name, callback)
 
-This method is like the standard `router.use()` method, but it matches for all HTTP verbs. It’s useful for mapping global logic for specific path prefixes or for wildcard matches.
+Adds callback triggers to route parameters. When `name` is present in a route path, the `callback` is triggered.
 
-```javascript icon=logos:javascript
-router.all('/secret', function (req, res, next) {
-  console.log('Accessing the secret section ...');
-  // You could add authentication middleware here
-  next(); // pass control to the next handler
+The callback function is called with the request object, response object, the `next` middleware, the value of the parameter, and the name of the parameter.
+
+This is useful for validating parameter formats or loading data associated with a parameter.
+
+**Example**
+
+```javascript Parameter Middleware icon=logos:javascript
+// Middleware to handle the 'id' parameter
+router.param('id', (req, res, next, id) => {
+  console.log('CALLED ONLY ONCE');
+  // Here you could fetch user data from a database
+  req.user = { id: id, name: 'Sample User' };
+  next();
+});
+
+// Route that uses the 'id' parameter
+router.get('/user/:id', (req, res) => {
+  // The req.user object is populated by the .param() middleware
+  res.send(`Hello, ${req.user.name}!`);
 });
 ```
 
-## router.METHOD(path, [callback, ...] callback)
+---
 
-The `router` object provides methods for all supported HTTP verbs, which are derived from `app.METHOD`. These methods allow you to define handlers for specific routes and HTTP methods.
-
-Supported methods are `get`, `post`, `put`, `head`, `delete`, `options`, `trace`, `copy`, `lock`, `mkcol`, `move`, `purge`, `propfind`, `proppatch`, `unlock`, `report`, `mkactivity`, `checkout`, `merge`, `m-search`, `notify`, `subscribe`, `unsubscribe`, `patch`, and `search`.
-
-```javascript icon=logos:javascript
-// will handle any request that ends in /about
-router.get('/about', function (req, res) {
-  res.send('about');
-});
-
-// will handle a POST request to /login
-router.post('/login', function (req, res) {
-  // handle login logic
-  res.send('login successful');
-});
-```
-
-For a more detailed exploration of routing in Express, please see the [Routing guide](./guides-routing.md).
+Now that you understand how to use the `express.Router` to create modular route handlers, you can explore the main [Application API Reference](./api-reference-application.md) to see how to integrate these routers into a full Express app.

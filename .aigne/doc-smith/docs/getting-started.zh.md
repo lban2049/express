@@ -1,32 +1,19 @@
-# 快速入门
+# 入门指南
 
-欢迎使用 Express！本指南将引导您完成基本步骤，以启动并运行您的第一个 Node.js Web 应用程序。我们将涵盖从安装到创建简单的“Hello World”服务器的所有内容。
+欢迎使用 Express！本指南将通过分步说明，帮助您快速启动并运行您的第一个应用程序。我们将介绍如何安装框架、创建一个基本服务器，以及如何使用应用程序生成器来搭建项目脚手架。
 
-Express 是一个极简且灵活的 Node.js Web 应用程序框架，为 Web 和移动应用程序提供了一套强大的功能。借助无数可用的 HTTP 实用工具方法和中间件，您可以快速轻松地创建强大的 API。
-
-一个基本的 Express 应用程序如下所示：
-
-```javascript Hello World Example icon=logos:javascript
-import express from 'express'
-
-const app = express()
-
-app.get('/', (req, res) => {
-  res.send('Hello World')
-})
-
-app.listen(3000)
-```
-
-首先，请遵循我们关于安装和创建第一个应用程序的详细指南。
+遵循这些指南，开始使用 Node.js 构建快速、极简的 Web 应用程序。
 
 <x-cards>
-  <x-card data-title="安装" data-icon="lucide:download" data-href="/getting-started/installation">
-    关于如何设置环境并将 Express 安装到新的或现有的 Node.js 项目中的分步说明。
+  <x-card data-title="安装" data-href="/getting-started/installation" data-icon="lucide:download">
+    通过安装 Node.js 并将 Express 添加为项目依赖项，来设置您的开发环境。
   </x-card>
-  <x-card data-title="快速入门" data-icon="lucide:rocket" data-href="/getting-started/quick-start">
-    构建您的第一个“Hello World”应用程序，或使用应用程序生成器快速搭建一个完整的项目结构。
+  <x-card data-title="Hello World" data-href="/getting-started/hello-world" data-icon="lucide:code-2">
+    编写一个经典的 'Hello World' 应用，以了解 Express 服务器的基本结构，并确认您的设置已正确完成。
+  </x-card>
+  <x-card data-title="应用程序生成器" data-href="/getting-started/generator" data-icon="lucide:rocket">
+    学习使用 express-generator 工具创建完整的应用程序骨架，这是启动新项目最快的方法。
   </x-card>
 </x-cards>
 
-待基本应用程序运行后，您就可以开始探索 Express 的核心概念了。接下来，一个很好的步骤是深入研究 [API 参考](./api-reference.md)，以了解构成所有 Express 应用程序基础的应用程序、请求、响应和路由器对象。
+完成这些初始步骤后，您将为使用 Express 进行构建打下坚实的基础。要了解更多具体功能，请前往 [指南](./guides.md) 部分，探索路由、中间件和错误处理等主题。

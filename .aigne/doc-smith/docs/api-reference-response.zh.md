@@ -1,177 +1,148 @@
 # 响应
 
-`res` 对象表示 Express 应用在收到 HTTP 请求时发送的 HTTP 响应。`res` 对象是 Node.js 自身的 `response` 对象的增强版本，支持其所有内置字段和方法。
+`res` 对象表示 Express 应用在收到 HTTP 请求时发送的 HTTP 响应。在 Express 中，`res` 对象是 Node.js 自带的 `http.ServerResponse` 对象的增强版本，增加了额外的方法和属性，使构建 Web 应用更加容易。
 
-在 Express 的上下文中，响应对象通常命名为 `res`。有关请求端的详细信息，请参阅[请求 (`req`) 文档](./api-reference-request.md)。
+该对象始终是传递给任何路由处理程序或中间件函数的第二个参数，通常命名为 `res`。它用于向客户端发送数据、设置响应标头、管理 Cookie 以及控制 HTTP 响应的其他方面。
 
-本文档详细介绍了 Express 应用中最常用的 `res` 对象的属性和方法。
-
-## 属性
-
-### res.app
-
-此属性持有正在使用该中间件的 Express 应用实例的引用。它与[请求对象](./api-reference-request.md)中的 `req.app` 属性相同。
-
-```javascript app.js icon=logos:javascript
-app.get('/' (req, res) => {
-  console.log(res.app.get('trust proxy')); // Access app settings
-  res.send('Hello World!');
-});
-```
-
-### res.headersSent
-
-一个布尔属性，如果应用已发送响应的 HTTP 标头，则为 `true`。发送后，将无法再设置标头或状态码。
-
-```javascript
-app.get('/', (req, res) => {
-  console.log(res.headersSent); // false
-  res.send('OK');
-  console.log(res.headersSent); // true
-});
-```
-
-### res.locals
-
-一个对象，包含作用域限定于当前请求的响应局部变量，因此仅在本次请求/响应周期（如有）中渲染的视图中可用。除此之外，此属性与 `app.locals` 相同。
-
-此属性对于公开请求级别的信息（如请求路径名、已认证用户、用户设置等）非常有用。
-
-```javascript
-app.use((req, res, next) => {
-  res.locals.user = req.user;
-  res.locals.authenticated = !req.user.anonymous;
-  next();
-});
-```
+有关传入 HTTP 请求的详细信息，请参阅 [Request](./api-reference-request.md) 对象文档。
 
 ## 方法
 
+本节详细介绍了 Response 对象上可用的方法。
+
 ### res.append(field, [value])
 
-将指定的 `value` 附加到 HTTP 响应标头 `field`。如果该标头尚未设置，则会创建该标头并设置指定的值。
+将指定的 `value` 附加到 HTTP 响应标头 `field` 中。如果该标头尚未设置，则会创建它。`value` 可以是字符串或字符串数组。
 
-| Argument | Type | Description |
-|---|---|---|
-| `field` | `String` | 标头字段名称。 |
-| `value` | `String` or `Array` | 要附加到标头的一个或多个值。 |
+**参数**
 
-```javascript
-res.append('Link', '<http://localhost/>');
-// Sets 'Link' header to '<http://localhost/>'
+<x-field data-name="field" data-type="string" data-required="true" data-desc="标头字段的名称。"></x-field>
+<x-field data-name="value" data-type="string | string[]" data-required="true" data-desc="要附加到标头的值。"></x-field>
 
-res.append('Link', '<http://localhost:8080/>');
-// Appends to 'Link' header: '<http://localhost/>, <http://localhost:8080/>'
+**示例**
+
+```javascript Appending Link Headers icon=logos:javascript
+res.append('Link', ['<http://localhost/>', '<http://localhost:3000/>']);
+// 将 Link 标头设置为：<http://localhost/>, <http://localhost:3000/>
 
 res.append('Set-Cookie', 'foo=bar; Path=/; HttpOnly');
-// Adds a new Set-Cookie header
+// 附加一个新的 Set-Cookie 指令
 ```
 
 ### res.attachment([filename])
 
-将 HTTP 响应的 `Content-Disposition` 标头字段设置为 “attachment”。如果提供了 `filename`，则会根据扩展名设置 `Content-Type`，并设置 `Content-Disposition` 字段的 `filename=` 参数。
+将 `Content-Disposition` 标头设置为 “attachment”。如果提供了 `filename`，则会根据文件扩展名设置 `Content-Type`，并设置 `Content-Disposition` 标头的 `filename=` 参数。
 
-```javascript
+**参数**
+
+<x-field data-name="filename" data-type="string" data-required="false" data-desc="附件的可选文件名。"></x-field>
+
+**示例**
+
+```javascript Setting an Attachment icon=logos:javascript
+// 提示用户下载文件
 res.attachment();
-// Content-Disposition: attachment
 
+// 提示用户下载具有特定名称的文件
 res.attachment('path/to/logo.png');
-// Content-Disposition: attachment; filename="logo.png"
-// Content-Type: image/png
-```
-
-### res.cookie(name, value, [options])
-
-将名为 `name` 的 Cookie 设置为 `value`。`value` 参数可以是一个字符串或一个转换为 JSON 的对象。
-
-`options` 参数是一个对象，可以包含以下属性：
-
-| Property | Type | Description |
-|---|---|---|
-| `domain` | `String` | Cookie 的域名。默认为应用的域名。 |
-| `expires` | `Date` | Cookie 的 GMT 过期日期。如果未指定或设置为 0，则创建一个会话 Cookie。 |
-| `httpOnly` | `Boolean` | 将 Cookie 标记为只能由 Web 服务器访问。 |
-| `maxAge` | `Number` | 一个方便的选项，用于设置相对于当前时间的过期时间（以毫秒为单位）。 |
-| `path` | `String` | Cookie 的路径。默认为 “/”。 |
-| `secure` | `Boolean` | 将 Cookie 标记为仅用于 HTTPS。 |
-| `signed` | `Boolean` | 指示是否应对 Cookie 进行签名。需要 `cookie-parser` 中间件。 |
-| `sameSite`| `Boolean` or `String` | `SameSite` `Set-Cookie` 属性的值。更多信息请参阅：[https://tools.ietf.org/html/draft-ietf-httpbis-rfc6265bis-03#section-4.1.2.7](https://tools.ietf.org/html/draft-ietf-httpbis-rfc6265bis-03#section-4.1.2.7) |
-
-```javascript
-// Sets a simple cookie
-res.cookie('username', 'tobi', { expires: new Date(Date.now() + 900000), httpOnly: true });
-
-// Sets a cookie with maxAge
-res.cookie('cart', { items: [1,2,3] }, { maxAge: 900000 });
 ```
 
 ### res.clearCookie(name, [options])
 
-清除由 `name` 指定的 Cookie。有关 `options` 对象的详细信息，请参阅 `res.cookie()`。
+清除由 `name` 指定的 Cookie。这是通过将 Cookie 的过期日期设置为过去的时间来实现的。
 
-```javascript
-res.clearCookie('username', { path: '/admin' });
+**参数**
+
+<x-field data-name="name" data-type="string" data-required="true" data-desc="要清除的 Cookie 的名称。"></x-field>
+<x-field data-name="options" data-type="object" data-required="false" data-desc="一个选项对象，类似于 res.cookie()，但通常只使用 path。">
+  <x-field data-name="path" data-type="string" data-default="/" data-desc="Cookie 的路径。"></x-field>
+</x-field>
+
+**示例**
+
+```javascript Clearing a Cookie icon=logos:javascript
+res.clearCookie('rememberme');
+res.status(200).send('Cookie cleared');
+```
+
+### res.cookie(name, value, [options])
+
+设置一个具有给定 `name` 和 `value` 的 Cookie。`value` 参数可以是一个字符串或一个对象，该对象将被序列化为 JSON。
+
+**参数**
+
+<x-field data-name="name" data-type="string" data-required="true" data-desc="Cookie 的名称。"></x-field>
+<x-field data-name="value" data-type="string | object" data-required="true" data-desc="Cookie 的值。"></x-field>
+<x-field data-name="options" data-type="object" data-required="false" data-desc="一个 Cookie 选项对象。">
+  <x-field data-name="maxAge" data-type="number" data-desc="Cookie 的最大生命周期（以毫秒为单位）。它将被转换为 `expires`。"></x-field>
+  <x-field data-name="signed" data-type="boolean" data-desc="如果为 true，则将使用 `cookieParser` 中间件的密钥对 Cookie 进行签名。"></x-field>
+  <x-field data-name="path" data-type="string" data-default="/" data-desc="Cookie 的路径。"></x-field>
+  <x-field data-name="expires" data-type="Date" data-desc="Cookie 的绝对过期日期。"></x-field>
+  <x-field data-name="httpOnly" data-type="boolean" data-desc="如果为 true，则 Cookie 无法通过客户端 JavaScript 访问。"></x-field>
+  <x-field data-name="secure" data-type="boolean" data-desc="如果为 true，则 Cookie 仅通过 HTTPS 发送。"></x-field>
+</x-field>
+
+**示例**
+
+```javascript Setting a Cookie icon=logos:javascript
+// 设置一个 15 分钟后过期的 Cookie
+res.cookie('rememberme', '1', { maxAge: 900000, httpOnly: true });
+
+// 设置一个签名的 Cookie
+res.cookie('user', 'tj', { signed: true });
 ```
 
 ### res.download(path, [filename], [options], [callback])
 
-将 `path` 路径下的文件作为“附件”传输。通常，浏览器会提示用户下载。默认情况下，`Content-Disposition` 标头的 “filename=” 参数是 `path`（这可以通过 `filename` 参数覆盖）。
+将 `path` 处的文件作为“附件”传输，这将提示客户端下载该文件。此方法内部使用 `res.sendFile()`。
 
-| Argument | Type | Description |
-|---|---|---|
-| `path` | `String` | 要下载的文件路径。 |
-| `filename`| `String` | 为下载设置的可选文件名。 |
-| `options` | `Object` | 传递给 `res.sendFile` 的可选对象。 |
-| `callback` | `Function`| 可选的回调函数，在传输完成或出错时调用。 |
+**参数**
 
-```javascript
+<x-field data-name="path" data-type="string" data-required="true" data-desc="文件的完整路径。"></x-field>
+<x-field data-name="filename" data-type="string" data-required="false" data-desc="下载的可选文件名。如果未提供，则从路径中推断。"></x-field>
+<x-field data-name="options" data-type="object" data-required="false" data-desc="传递给 `res.sendFile()` 的选项对象。"></x-field>
+<x-field data-name="callback" data-type="function" data-required="false" data-desc="一个可选的回调函数 `fn(err)`，在传输完成或出错时调用。"></x-field>
+
+**示例**
+
+```javascript Downloading a File icon=logos:javascript
 res.download('/report-12345.pdf');
 
-res.download('/report-12345.pdf', 'report.pdf');
-
-res.download('/report-12345.pdf', 'report.pdf', function (err) {
+res.download('/report-12345.pdf', 'user-report.pdf', (err) => {
   if (err) {
-    // Handle error, but keep in mind the response may be partially sent
+    // 处理错误，但要检查 res.headersSent
   } else {
-    // Decrement a download credit, etc.
+    // 减少下载积分等
   }
 });
 ```
 
-### res.end()
-
-结束响应过程。此方法实际上来自 Node 核心，特别是 `http.ServerResponse` 类，`res` 是该类的一个实例。
-
-用于快速结束响应而不发送任何数据。如果需要响应数据，请使用 `res.send()` 或 `res.json()` 等方法。
-
-```javascript
-res.status(404).end();
-```
-
 ### res.format(object)
 
-对请求对象上的 `Accept` HTTP 标头（如果存在）执行内容协商。它使用 `req.accepts()` 根据可接受的类型为请求选择一个处理程序。
+对请求的 `Accept` HTTP 标头执行内容协商。它使用 `req.accepts()` 根据可接受的类型为请求选择一个处理程序。
 
-| Argument | Type | Description |
-|---|---|---|
-| `object` | `Object` | 一个对象，其中键是 MIME 类型，值是回调函数。 |
+**参数**
 
-```javascript
+<x-field data-name="object" data-type="object" data-required="true" data-desc="一个对象，其中键是 MIME 类型（或其简写），值是处理函数。"></x-field>
+
+**示例**
+
+```javascript Content Negotiation icon=logos:javascript
 res.format({
-  'text/plain': function () {
+  'text/plain': function(){
     res.send('hey');
   },
 
-  'text/html': function () {
+  'text/html': function(){
     res.send('<p>hey</p>');
   },
 
-  'application/json': function () {
+  'application/json': function(){
     res.send({ message: 'hey' });
   },
 
-  default: function () {
-    // log the request and respond with 406
+  default: function() {
+    // 记录请求并以 406 响应
     res.status(406).send('Not Acceptable');
   }
 });
@@ -179,20 +150,32 @@ res.format({
 
 ### res.get(field)
 
-返回由 `field` 指定的 HTTP 响应标头。匹配不区分大小写。
+返回由 `field` 指定的 HTTP 响应标头的值。
 
-```javascript
-const contentType = res.get('Content-Type');
-// => "text/html; charset=utf-8"
+**参数**
+
+<x-field data-name="field" data-type="string" data-required="true" data-desc="标头字段的名称。"></x-field>
+
+**示例**
+
+```javascript Getting a Header icon=logos:javascript
+res.set('Content-Type', 'text/html');
+const contentType = res.get('Content-Type'); // 'text/html'
 ```
 
 ### res.json([body])
 
-发送 JSON 响应。此方法发送一个响应（具有正确的内容类型），该响应是使用 `JSON.stringify()` 将参数转换为 JSON 字符串的结果。
+发送一个 JSON 响应。此方法发送一个响应（具有正确的内容类型），该响应是使用 `JSON.stringify()` 转换为 JSON 字符串的参数。
 
-```javascript
+**参数**
+
+<x-field data-name="body" data-type="any" data-required="false" data-desc="要序列化为 JSON 的对象。"></x-field>
+
+**示例**
+
+```javascript Sending JSON icon=logos:javascript
 res.json(null);
-res.json({ user: 'tobi' });
+res.json({ user: 'tj' });
 res.status(500).json({ error: 'message' });
 ```
 
@@ -200,68 +183,88 @@ res.status(500).json({ error: 'message' });
 
 发送支持 JSONP 的 JSON 响应。此方法与 `res.json()` 相同，只是它选择了 JSONP 回调支持。
 
-```javascript
-// With a request to /api/user?callback=my_cb
-res.jsonp({ user: 'tobi' });
-// => /**/ typeof my_cb === 'function' && my_cb({"user":"tobi"});
+**示例**
+
+```javascript Sending JSONP icon=logos:javascript
+// 请求为 ?callback=foo
+res.jsonp({ user: 'tj' });
+// 响应正文将是：/**/ typeof foo === 'function' && foo({"user":"tj"});
 ```
 
 ### res.links(links)
 
 连接作为参数属性提供的 `links`，以填充响应的 `Link` HTTP 标头字段。
 
-```javascript
+**参数**
+
+<x-field data-name="links" data-type="object" data-required="true" data-desc="一个对象，其中键是 `rel` 值，值是 URL。"></x-field>
+
+**示例**
+
+```javascript Setting Link Headers icon=logos:javascript
 res.links({
   next: 'http://api.example.com/users?page=2',
   last: 'http://api.example.com/users?page=5'
 });
-
-// Header becomes:
-// Link: <http://api.example.com/users?page=2>; rel="next", <http://api.example.com/users?page=5>; rel="last"
 ```
 
 ### res.location(path)
 
 将响应的 `Location` HTTP 标头设置为指定的 `path` 参数。
 
-```javascript
+**参数**
+
+<x-field data-name="path" data-type="string" data-required="true" data-desc="Location 标头的 URL 路径。"></x-field>
+
+**示例**
+
+```javascript Setting Location Header icon=logos:javascript
 res.location('/foo/bar');
 res.location('http://example.com');
 ```
 
-### res.redirect([status], path)
+### res.redirect([status,] path)
 
-重定向到从指定 `path` 派生的 URL，HTTP 状态码为 `status`。
+重定向到从指定 `path` 派生的 URL，并带有 HTTP 状态码 `status`。
 
-| Argument | Type | Description |
-|---|---|---|
-| `status` | `Number` | HTTP 状态码。默认为 `302` “Found”。 |
-| `path` | `String` | 要重定向到的 URL 路径。 |
+**参数**
 
-```javascript
+<x-field data-name="status" data-type="number" data-default="302" data-required="false" data-desc="重定向的 HTTP 状态码。"></x-field>
+<x-field data-name="path" data-type="string" data-required="true" data-desc="要重定向到的 URL。"></x-field>
+
+**示例**
+
+```javascript Redirecting a Request icon=logos:javascript
+// 默认 302 重定向
 res.redirect('/foo/bar');
-res.redirect('http://example.com');
+
+// 永久 301 重定向
 res.redirect(301, 'http://example.com');
+
+// 相对重定向
+res.redirect('../login');
 ```
 
 ### res.render(view, [locals], [callback])
 
-渲染一个 `view` 并将渲染后的 HTML 字符串发送给客户端。 
+渲染一个 `view` 并将渲染后的 HTML 字符串发送给客户端。它使用为应用程序配置的模板引擎。
 
-| Argument | Type | Description |
-|---|---|---|
-| `view` | `String` | 要渲染的视图文件的路径。 |
-| `locals` | `Object` | 一个对象，其属性为视图定义了局部变量。 |
-| `callback` | `Function`| 一个回调函数。如果提供，该方法会将渲染后的 HTML 返回给回调函数。 |
+**参数**
 
-```javascript
-// send the rendered view to the client
-res.render('user', { name: 'Tobi' });
+<x-field data-name="view" data-type="string" data-required="true" data-desc="要渲染的视图文件的名称。"></x-field>
+<x-field data-name="locals" data-type="object" data-required="false" data-desc="一个对象，其属性为视图定义了局部变量。"></x-field>
+<x-field data-name="callback" data-type="function" data-required="false" data-desc="一个回调函数 `fn(err, html)`。如果提供，渲染后的 HTML 将传递给回调函数，而不是发送给客户端。"></x-field>
 
-// if a callback is specified, the rendered HTML string is passed to it
-res.render('user', { name: 'Tobi' }, function (err, html) {
+**示例**
+
+```javascript Rendering a View icon=logos:javascript
+// 将渲染后的视图发送给客户端
+res.render('index');
+
+// 向视图传递一个局部变量
+res.render('user', { name: 'Tobi' }, (err, html) => {
   if (err) {
-    // handle error
+    // 处理错误
   } else {
     res.send(html);
   }
@@ -270,9 +273,15 @@ res.render('user', { name: 'Tobi' }, function (err, html) {
 
 ### res.send([body])
 
-发送 HTTP 响应。`body` 参数可以是 `Buffer` 对象、`String`、`object`、`Boolean` 或 `Array`。
+发送 HTTP 响应。`body` 参数可以是 `Buffer` 对象、`String`、对象、`Boolean` 或 `Array`。
 
-```javascript
+**参数**
+
+<x-field data-name="body" data-type="any" data-required="false" data-desc="响应的正文。"></x-field>
+
+**示例**
+
+```javascript Sending Various Responses icon=logos:javascript
 res.send(Buffer.from('whoop'));
 res.send({ some: 'json' });
 res.send('<p>some html</p>');
@@ -283,80 +292,89 @@ res.status(404).send('Sorry, we cannot find that!');
 
 传输给定 `path` 处的文件。根据文件名的扩展名设置 `Content-Type` 响应 HTTP 标头字段。
 
-| Argument | Type | Description |
-|---|---|---|
-| `path` | `String` | 必须是文件的绝对路径。 |
-| `options`| `Object` | 一个包含选项的对象。见下文。 |
-| `callback`| `Function`| 一个回调函数，在传输完成或出错时调用。 |
+**参数**
 
-常用选项包括：
-- `root`: 用于解析 `path` 的根目录。
-- `maxAge`: 设置 `Cache-Control` 的 max-age 指令（以毫秒为单位）。
-- `headers`: 一个与文件一起提供的 HTTP 标头对象。
+<x-field data-name="path" data-type="string" data-required="true" data-desc="文件的路径。除非设置了 `root` 选项，否则必须是绝对路径。"></x-field>
+<x-field data-name="options" data-type="object" data-required="false" data-desc="一个选项对象。">
+  <x-field data-name="root" data-type="string" data-desc="相对文件名的根目录。"></x-field>
+  <x-field data-name="headers" data-type="object" data-desc="与文件一起提供的标头对象。"></x-field>
+  <x-field data-name="dotfiles" data-type="string" data-default="deny" data-desc="用于提供点文件的选项（'allow', 'deny', 'ignore'）。"></x-field>
+</x-field>
+<x-field data-name="callback" data-type="function" data-required="false" data-desc="一个回调函数 `fn(err)`。"></x-field>
 
-```javascript
-app.get('/file/:name', function (req, res, next) {
-  var options = {
-    root: path.join(__dirname, 'public'),
-    dotfiles: 'deny',
-    headers: {
-      'x-timestamp': Date.now(),
-      'x-sent': true
-    }
+**示例**
+
+```javascript Sending a File icon=logos:javascript
+res.sendFile(fileName, { root: path.join(__dirname, 'public') }, (err) => {
+  if (err) {
+    next(err);
+  } else {
+    console.log('Sent:', fileName);
   }
-
-  var fileName = req.params.name
-  res.sendFile(fileName, options, function (err) {
-    if (err) {
-      next(err)
-    } else {
-      console.log('Sent:', fileName)
-    }
-  })
-})
+});
 ```
 
 ### res.sendStatus(statusCode)
 
-将响应的 HTTP 状态码设置为 `statusCode`，并将注册的状态消息作为文本响应体发送。
+将响应的 HTTP 状态码设置为 `statusCode`，并将注册的状态消息作为响应正文发送。
 
-```javascript
-res.sendStatus(200); // equivalent to res.status(200).send('OK')
-res.sendStatus(403); // equivalent to res.status(403).send('Forbidden')
-res.sendStatus(404); // equivalent to res.status(404).send('Not Found')
+**参数**
+
+<x-field data-name="statusCode" data-type="number" data-required="true" data-desc="一个 HTTP 状态码。"></x-field>
+
+**示例**
+
+```javascript Sending a Status Code icon=logos:javascript
+res.sendStatus(200); // 等同于 res.status(200).send('OK')
+res.sendStatus(403); // 等同于 res.status(403).send('Forbidden')
+res.sendStatus(404); // 等同于 res.status(404).send('Not Found')
 ```
 
 ### res.set(field, [value])
 
-将响应的 HTTP 标头 `field` 设置为 `value`。要一次设置多个字段，请传递一个对象作为参数。
+将响应的 HTTP 标头 `field` 设置为 `value`。你也可以传递一个对象来一次性设置多个字段。
 
-此方法也别名为 `res.header(field, [value])`。
+**参数**
 
-```javascript
+<x-field data-name="field" data-type="string | object" data-required="true" data-desc="标头字段名称或字段-值对的对象。"></x-field>
+<x-field data-name="value" data-type="string | string[]" data-required="false" data-desc="标头字段的值。"></x-field>
+
+**示例**
+
+```javascript Setting Response Headers icon=logos:javascript
 res.set('Content-Type', 'text/plain');
 
 res.set({
-  'Content-Type': 'text/plain',
-  'Content-Length': '123',
-  'ETag': '12345'
+  'Accept': 'application/json',
+  'X-API-Key': 'tobi'
 });
 ```
 
 ### res.status(code)
 
-设置响应的 HTTP 状态。它是 Node 的 `response.statusCode` 的可链式调用的别名。
+设置响应的 HTTP 状态。它是 Node 的 `response.statusCode` 的可链接别名。
 
-```javascript
-res.status(404).send('File not found.');
+**参数**
+
+<x-field data-name="code" data-type="number" data-required="true" data-desc="一个 3 位数的 HTTP 状态码。"></x-field>
+
+**示例**
+
+```javascript Setting the Status Code icon=logos:javascript
+res.status(404).sendFile('/absolute/path/to/404.html');
 ```
 
 ### res.type(type)
 
-将 `Content-Type` HTTP 标头设置为由指定的 `type` 确定的 MIME 类型。如果 `type` 包含 `/`，则直接设置。否则，它被视为文件扩展名，并查找相应的 MIME 类型。
+将 `Content-Type` HTTP 标头设置为由 `type` 字符串决定的 MIME 类型。如果 `type` 包含 `/`，则直接设置。否则，它被视为文件扩展名。
 
-此方法也别名为 `res.contentType(type)`。
+**参数**
 
-```javascript
+<x-field data-name="type" data-type="string" data-required="true" data-desc="文件扩展名或完整的 MIME 类型字符串。"></x-field>
+
+**示例**
+
+```javascript Setting the Content-Type icon=logos:javascript
 res.type('.html');              // => 'text/html'
 res.type('html');               // => 'text/html'
 res.type('json');               // => 'application/json'
@@ -366,12 +384,15 @@ res.type('png');                // => 'image/png'
 
 ### res.vary(field)
 
-将该字段添加到 `Vary` 响应标头中（如果尚不存在）。缓存使用此标头来确定是否可以使用缓存的响应，而不是从源服务器请求新的响应。
+将 `field` 添加到 `Vary` 响应标头。这用于通知缓存，响应依赖于此请求标头的值。
 
-```javascript
-res.vary('User-Agent').render('docs');
+**参数**
+
+<x-field data-name="field" data-type="string | string[]" data-required="true" data-desc="一个标头字段名称或名称数组。"></x-field>
+
+**示例**
+
+```javascript Setting the Vary Header icon=logos:javascript
+// 响应根据 Accept-Encoding 标头而变化
+res.vary('Accept-Encoding');
 ```
-
----
-
-在对 `res` 对象有了扎实的理解之后，您现在已经具备了向客户端发送各种响应的能力。要精通 Express 路由，下一步是探索[路由器](./api-reference-router.md)，它允许进行模块化和可扩展的路由处理。

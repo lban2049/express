@@ -62,6 +62,8 @@ translateLanguages:
 docsDir: .aigne/doc-smith/docs # Directory to save generated documentation
 sourcesPath: # Source code paths to analyze
   - ./
-lastGitHead: 6616e39d4dbce495c83bc71501b627f454d1858f
+lastGitHead: 4d020d82e36ee4d4ce40de2442e5409e70bfbd32
 appUrl: https://docsmith.aigne.io
 boardId: express
+# Checkout ID for document deployment service
+checkoutId: ""

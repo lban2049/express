@@ -1,46 +1,50 @@
 # Installation
 
-This guide provides step-by-step instructions for installing Express in your Node.js project. Express is a module available through the npm registry, the standard package manager for Node.js.
+Welcome to Express! Installing the framework is a straightforward process. As a [Node.js](https://nodejs.org/en/) module, Express is managed through the [npm registry](https://www.npmjs.com/). This guide will walk you through the necessary steps to get it set up in your development environment.
 
 ## Prerequisites
 
-Before you can install Express, you need to have Node.js and npm (Node Package Manager) installed on your system.
+Before you can install Express, you must have Node.js and npm (Node Package Manager) installed on your system.
 
-- **Node.js**: Express requires **Node.js version 18 or higher**. You can download and install it from the official [Node.js website](https://nodejs.org/en/download/).
+<x-card data-title="Node.js Version Requirement" data-icon="lucide:milestone">
+Express requires **Node.js version 18 or higher**. If you don't have it installed, please [download and install the latest version from the official Node.js website](https://nodejs.org/en/download/). The Node Package Manager (npm) is included with every Node.js installation.
+</x-card>
 
-To check if you have Node.js and npm installed, you can run the following commands in your terminal:
+You can verify your installed versions by running the following commands in your terminal:
 
-```bash Check Node.js and npm versions
+```bash Check Node.js and npm versions icon=mdi:nodejs
 node -v
 npm -v
 ```
 
 ## Installation Steps
 
-Follow these steps to add Express to your project.
+Once the prerequisites are in place, you can proceed with installing Express into your project.
 
-### Step 1: Initialize Your Project
+### 1. Initialize Your Project
 
-If you are starting a new project, first create a directory for it and navigate into it. Then, initialize a Node.js project by running the `npm init` command. This will create a `package.json` file, which manages your project's dependencies and other metadata.
+If you are starting a new project, first create a directory for it and navigate inside. Then, initialize a new Node.js project to create a `package.json` file. This file will manage your project's dependencies and scripts.
 
-```bash Initialize a Node.js project icon=mdi:folder-open
+```bash Initialize a new project icon=mdi:folder-outline
 mkdir my-express-app
 cd my-express-app
 npm init -y
 ```
 
-The `-y` flag accepts the default settings for the `package.json` file.
+The `-y` flag automatically accepts the default settings, which is perfect for getting started quickly.
 
-### Step 2: Install Express
+### 2. Install Express
 
-Now, you can install Express using the `npm install` command. This will download the Express package and add it as a dependency in your `package.json` file.
+Now, use the `npm install` command to add Express to your project. This will download the package into a `node_modules` directory and list it as a dependency in your `package.json` file.
 
-```bash Install Express icon=logos:npm-icon
+```bash Install Express icon=mdi:npm
 npm install express
 ```
 
-After the command completes, you will see Express listed under the `dependencies` section of your `package.json` file, and a `node_modules` directory will be created in your project containing the Express package and its dependencies.
+After the command finishes, you can check your `package.json` file. You should see `express` listed under the `dependencies` section.
 
 ## Next Steps
 
-With Express successfully installed, you're ready to build your first web application. Continue to the [Quick Start](./getting-started-quick-start.md) guide to create a simple "Hello World" server.
+Congratulations, you have successfully installed Express! You are now ready to create your first web server.
+
+Continue to the next section to build a simple '[Hello World](./getting-started-hello-world.md)' application.

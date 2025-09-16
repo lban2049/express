@@ -1,32 +1,19 @@
 # Getting Started
 
-Welcome to Express! This guide will walk you through the essential steps to get your first Node.js web application up and running. We'll cover everything from installation to creating a simple "Hello World" server.
+Welcome to Express! This guide provides a step-by-step walkthrough to get your first application up and running quickly. We'll cover installing the framework, creating a basic server, and using the application generator to scaffold a project.
 
-Express is a minimalist and flexible Node.js web application framework that provides a robust set of features for web and mobile applications. With a myriad of HTTP utility methods and middleware at your disposal, creating a robust API is quick and easy.
-
-A basic Express app looks like this:
-
-```javascript Hello World Example icon=logos:javascript
-import express from 'express'
-
-const app = express()
-
-app.get('/', (req, res) => {
-  res.send('Hello World')
-})
-
-app.listen(3000)
-```
-
-To begin, follow our detailed guides for installation and creating your first application.
+Follow these guides to begin building fast, minimalist web applications with Node.js.
 
 <x-cards>
-  <x-card data-title="Installation" data-icon="lucide:download" data-href="/getting-started/installation">
-    Step-by-step instructions on how to set up your environment and install Express into a new or existing Node.js project.
+  <x-card data-title="Installation" data-href="/getting-started/installation" data-icon="lucide:download">
+    Set up your development environment by installing Node.js and adding Express as a project dependency.
   </x-card>
-  <x-card data-title="Quick Start" data-icon="lucide:rocket" data-href="/getting-started/quick-start">
-    Build your first 'Hello World' application or use the application generator to quickly scaffold a complete project structure.
+  <x-card data-title="Hello World" data-href="/getting-started/hello-world" data-icon="lucide:code-2">
+    Write a classic 'Hello World' app to understand the fundamental structure of an Express server and confirm your setup is working correctly.
+  </x-card>
+  <x-card data-title="Application Generator" data-href="/getting-started/generator" data-icon="lucide:rocket">
+    Learn the quickest way to start a new project by using the express-generator tool to create a complete application skeleton.
   </x-card>
 </x-cards>
 
-Once you have your basic application running, you'll be ready to explore the core concepts of Express. A great next step is to dive into the [API Reference](./api-reference.md) to understand the application, request, response, and router objects that form the foundation of any Express app.
+After completing these initial steps, you'll have a solid foundation for building with Express. To learn about more specific features, head over to the [Guides](./guides.md) section to explore topics like routing, middleware, and error handling.

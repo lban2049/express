@@ -1,22 +1,22 @@
 # API 参考
 
-Express API 的设计旨在实现最小化和灵活性，为构建 Web 和移动应用程序提供了一套强大的功能。本参考文档介绍了该框架的核心组件：应用程序对象、请求和响应对象以及路由器。
+本节为 Express 中所有可用的公共 API 提供了全面而详细的参考。该框架的核心围绕处理 Web 请求生命周期的四个主要对象构建。理解这些对象是掌握 Express 的关键。
 
-每个组件都有详细的文档，涵盖其属性、方法和事件。请浏览以下部分，了解如何充分利用 Express API 的强大功能。
+以下各节提供了关于相应对象属性和方法的详细信息，包括参数、返回值和实际代码示例。
 
 <x-cards data-columns="2">
-  <x-card data-title="应用程序" data-icon="lucide:box" data-href="/api-reference/application">
-    `app` 对象代表 Express 应用程序。它提供了用于路由 HTTP 请求、配置中间件、渲染 HTML 视图、注册模板引擎以及管理应用程序设置的方法。
+  <x-card data-title="应用程序" data-href="/api-reference/application" data-icon="lucide:box">
+    主要的 `app` 对象，代表 Express 应用程序。了解其用于路由、中间件配置、模板渲染和启动服务器的属性和方法。
   </x-card>
-  <x-card data-title="请求" data-icon="lucide:arrow-down-left" data-href="/api-reference/request">
-    `req` 对象代表 HTTP 请求，并包含请求查询字符串、参数、正文、HTTP 标头等属性。它是 Node 自带请求对象的增强版本。
+  <x-card data-title="请求" data-href="/api-reference/request" data-icon="lucide:arrow-down-circle">
+    `req` 对象，代表传入的 HTTP 请求。了解如何访问路由参数、查询字符串、请求头、请求体等。
   </x-card>
-  <x-card data-title="响应" data-icon="lucide:arrow-up-right" data-href="/api-reference/response">
-    `res` 对象代表 Express 应用在收到请求时发送的 HTTP 响应。它提供了向客户端发送各类响应的方法。
+  <x-card data-title="响应" data-href="/api-reference/response" data-icon="lucide:arrow-up-circle">
+    `res` 对象，代表应用程序发送的 HTTP 响应。了解如何发送响应、设置状态码、Cookie 和响应头。
   </x-card>
-  <x-card data-title="路由器" data-icon="lucide:milestone" data-href="/api-reference/router">
-    `Router` 对象就像一个“迷你应用”，能够执行中间件和路由功能。每个 Express 应用程序都有一个内置的应用路由器。可使用它来创建模块化、可挂载的路由处理器。
+  <x-card data-title="路由器" data-href="/api-reference/router" data-icon="lucide:git-fork">
+    `express.Router` 对象，一个完整的中间件和路由系统。使用它来创建模块化、可挂载的路由处理程序，以组织你的应用程序。
   </x-card>
 </x-cards>
 
-理解这些核心对象是掌握 Express 的关键。请深入阅读每个组件的详细文档，以了解其具体的方法和属性。一个很好的起点是 [应用程序](./api-reference-application.md) 文档，因为它是每个 Express 应用的核心。
+深入了解特定部分，以获取 Express API 各个部分的详细信息。有关如何结合使用这些 API 的实际示例和指南，请参阅我们的 [指南](./guides.md) 部分。

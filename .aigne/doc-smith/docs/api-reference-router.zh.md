@@ -1,168 +1,175 @@
-# Router
+# 路由器
 
-`router` 对象是中间件和路由的隔离实例。你可以将其视为一个“迷你应用”，仅能执行中间件和路由功能。每个 Express 应用都有一个内置的应用 `router`。
+`express.Router` 类是一个完整的中间件和路由系统；因此，它通常被称为“迷你应用”。你可以使用路由器为应用程序的特定部分对路由处理程序进行分组，从而使代码保持模块化和井然有序。
 
-`router` 的行为类似于中间件，因此你可以将其用作 `app.use()` 的参数，或用作另一个 `router` 中路由的处理程序。
+有关路由的更多概念性概述和实际示例，请参阅我们的[路由指南](./guides-routing.md)。
 
-顶层 `express` 对象有一个 `Router()` 方法，可以创建一个新的 `router` 对象。
+## 创建路由器
 
-创建 `router` 对象后，你就可以像应用一样向其添加中间件和 HTTP 方法路由（如 `get`、`put`、`post` 等）。
+你可以通过调用 `express.Router()` 函数来创建一个新的路由器对象。
 
-## express.Router([options])
-
-创建一个新的 `router` 对象。
-
-```javascript router.js title="创建一个 Router" icon=logos:javascript
-var express = require('express');
-var router = express.Router();
+```javascript 创建一个路由器实例 icon=logos:javascript
+const express = require('express');
+const router = express.Router();
 ```
 
-可选的 `options` 参数指定 `router` 的行为。
+`express.Router()` 函数可以接受一个选项对象来自定义其行为。
 
-| Option            | Description                                                                                                                                                                                            |
-|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `caseSensitive`   | 启用大小写敏感。默认禁用，即将“/Foo”和“/foo”视为相同。启用后，路径将被视为大小写敏感。                                                                                                                         |
-| `strict`          | 启用严格路由。默认禁用，即 `router` 将“/foo”和“/foo/”视为相同。启用后，尾部斜杠将具有重要意义。                                                                                                        |
+<x-field data-name="options" data-type="object" data-required="false" data-desc="一个可选对象，用于配置路由器的行为。">
+  <x-field data-name="caseSensitive" data-type="boolean" data-default="false" data-desc="为路径启用大小写敏感。默认情况下，'/Foo' 和 '/foo' 被视为相同。"></x-field>
+  <x-field data-name="mergeParams" data-type="boolean" data-default="false" data-desc="保留来自父级路由器的 req.params 值。如果父级和子级有冲突的参数名称，则子级的值优先。"></x-field>
+  <x-field data-name="strict" data-type="boolean" data-default="false" data-desc="启用严格路由。如果启用，路由器不会将 '/foo' 和 '/foo/' 视为相同的路径。"></x-field>
+</x-field>
 
-## router.use([path], [function, ...] function)
+### 带选项的示例
 
-使用指定的中间件函数或多个函数，其可选的挂载路径默认为“/”。
+这是一个创建将从其父路由器继承参数的路由器的示例。
 
-此方法类似于 `app.use()`。一个简单的示例和用例是创建一个中间件函数，用于记录对 `router` 的请求。
+```javascript 带 mergeParams 的路由器 icon=logos:javascript
+// 在 posts.js 中
+// 此路由器将可以访问来自父级的 :userId 参数
+const postsRouter = express.Router({ mergeParams: true });
 
-```javascript icon=logos:javascript
-var express = require('express');
-var router = express.Router();
+postsRouter.get('/', (req, res) => {
+  // req.params.userId 在此处可用
+  res.send(`Posts for user ${req.params.userId}`);
+});
 
-// 没有挂载路径的中间件函数。该代码将为每个路由到 router 的请求执行
-router.use(function (req, res, next) {
+// 在 app.js 中
+// 在带有参数的路径下挂载 postsRouter
+app.use('/users/:userId/posts', postsRouter);
+```
+
+## 路由器方法
+
+路由器对象具有用于路由 HTTP 请求、附加中间件和创建子路由器的方法。
+
+### router.use([path], ...callbacks)
+
+此方法在指定路径上挂载指定的中间件函数。如果未指定路径，则默认为 `/`，这意味着该中间件将为路由器的每个请求执行。
+
+这是添加中间件或挂载子路由器的主要方式。
+
+**参数**
+
+<x-field data-name="path" data-type="string" data-required="false" data-default="/" data-desc="挂载中间件的路径。"></x-field>
+<x-field data-name="callbacks" data-type="function | function[]" data-required="true" data-desc="一个或多个中间件函数，或另一个路由器实例。"></x-field>
+
+**示例**
+
+没有挂载路径的中间件函数。此代码将为路由器的每个请求执行。
+
+```javascript 通用中间件 icon=logos:javascript
+router.use((req, res, next) => {
   console.log('Time:', Date.now());
   next();
 });
+```
 
-// 中间件子堆栈显示对 /user/:id 路径的任何类型的 HTTP 请求的请求信息
-router.use('/user/:id', function (req, res, next) {
+挂载在 `/user/:id` 路径上的中间件函数。它将为此路径上的任何 HTTP 方法执行。
+
+```javascript 特定路径中间件 icon=logos:javascript
+router.use('/user/:id', (req, res, next) => {
   console.log('Request URL:', req.originalUrl);
   next();
-}, function (req, res, next) {
+}, (req, res, next) => {
   console.log('Request Type:', req.method);
   next();
 });
 ```
 
-你还可以使用 `router.use()` 来挂载其他 `router`，为你的应用创建一个模块化结构。
+将另一个路由器作为子路由器挂载。
 
-```javascript app.js title="主应用文件" icon=logos:javascript
-const express = require('express');
-const app = express();
+```javascript 挂载子路由器 icon=logos:javascript
+const userRouter = express.Router();
 
-const users = require('./routes/users');
-const products = require('./routes/products');
-
-// 将 users router 挂载到 /users 路径
-app.use('/users', users);
-
-// 将 products router 挂载到 /products 路径
-app.use('/products', products);
-
-app.listen(3000);
-```
-
-```javascript ./routes/users.js title="用户路由模块" icon=logos:javascript
-const express = require('express');
-const router = express.Router();
-
-// 为用户定义路由
-router.get('/', (req, res) => {
-  res.send('List of users');
+userRouter.get('/:id', (req, res) => {
+  res.send(`User profile for ${req.params.id}`);
 });
 
-router.get('/:id', (req, res) => {
-  res.send(`Details for user ${req.params.id}`);
-});
-
-module.exports = router;
+// 在 /users 路径上挂载用户路由器
+router.use('/users', userRouter);
 ```
 
-## router.param(name, callback)
+### router.METHOD(path, ...callbacks)
 
-为路由参数添加回调触发器，其中 `name` 是参数的名称，`callback` 是回调函数。这对于预加载数据或对参数执行验证非常有用。
+此方法路由一个 HTTP 请求，其中 `METHOD` 是请求的小写 HTTP 方法（例如，`get`、`post`、`put`、`delete` 等）。
 
-即使参数出现在多个路由中，回调函数在每个请求-响应周期中也只执行一次。
+**参数**
 
-```javascript icon=logos:javascript
-router.param('id', function (req, res, next, id) {
-  console.log('CALLED ONLY ONCE with id:', id);
-  // 这里你可以根据 ID 从数据库中获取用户
-  // 并将其附加到请求对象上。
-  req.userId = id;
+<x-field data-name="path" data-type="string" data-required="true" data-desc="调用中间件函数的路径。"></x-field>
+<x-field data-name="callbacks" data-type="function | function[]" data-required="true" data-desc="一个或多个用于处理请求的中间件函数。"></x-field>
+
+**示例**
+
+```javascript 定义 GET 路由 icon=logos:javascript
+router.get('/profile', (req, res) => {
+  res.send('User profile page.');
+});
+
+router.post('/login', (req, res) => {
+  // 处理登录逻辑
+  res.json({ status: 'success' });
+});
+```
+
+### router.all(path, ...callbacks)
+
+此方法类似于 `router.METHOD()`，但它匹配所有 HTTP 方法。它对于将中间件应用于特定路径的所有动词类型非常有用。
+
+```javascript 使用 router.all icon=logos:javascript
+router.all('/secret', (req, res, next) => {
+  console.log('Accessing the secret section ...');
+  // 在此处添加身份验证逻辑
   next();
 });
-
-router.get('/user/:id', function (req, res, next) {
-  console.log('although this matches');
-  res.send('User ID is ' + req.userId);
-});
 ```
 
-## router.route(path)
+### router.route(path)
 
-返回单个路由的实例，该实例可用于处理带有可选中间件的 HTTP 动词。使用 `router.route()` 可以为路由路径创建可链接的路由处理程序。
+返回单个路由的实例，然后可用于通过可链接的路由处理程序来处理 HTTP 动词。这避免了为不同的 HTTP 动词重复路由名称。
 
-```javascript icon=logos:javascript
-var router = express.Router();
+**示例**
 
+```javascript 可链接的路由处理程序 icon=logos:javascript
 router.route('/users/:id')
-  .all(function (req, res, next) {
-    // 首先对所有 HTTP 动词运行
-    // 将其视为特定于路由的中间件！
-    console.log('Accessing user:', req.params.id);
-    next();
+  .get((req, res) => {
+    res.send(`Get user with ID: ${req.params.id}`);
   })
-  .get(function (req, res, next) {
-    res.json({ user: req.params.id });
+  .put((req, res) => {
+    res.send(`Update user with ID: ${req.params.id}`);
   })
-  .put(function (req, res, next) {
-    // 只是一个可能更新用户的示例
-    res.send('User updated');
-  })
-  .post(function (req, res, next) {
-    next(new Error('not implemented'));
-  })
-  .delete(function (req, res, next) {
-    res.send('User deleted');
+  .delete((req, res) => {
+    res.send(`Delete user with ID: ${req.params.id}`);
   });
 ```
 
-## router.all(path, [callback, ...] callback)
+### router.param(name, callback)
 
-此方法类似于标准的 `router.use()` 方法，但它会匹配所有 HTTP 动词。它对于为特定路径前缀或通配符匹配映射全局逻辑非常有用。
+向路由参数添加回调触发器。当 `name` 出现在路由路径中时，将触发 `callback`。
 
-```javascript icon=logos:javascript
-router.all('/secret', function (req, res, next) {
-  console.log('Accessing the secret section ...');
-  // 你可以在这里添加身份验证中间件
-  next(); // 将控制权传递给下一个处理程序
+回调函数被调用时，会传入请求对象、响应对象、`next` 中间件、参数的值以及参数的名称。
+
+这对于验证参数格式或加载与参数关联的数据非常有用。
+
+**示例**
+
+```javascript 参数中间件 icon=logos:javascript
+// 处理 'id' 参数的中间件
+router.param('id', (req, res, next, id) => {
+  console.log('CALLED ONLY ONCE');
+  // 你可以在此处从数据库获取用户数据
+  req.user = { id: id, name: 'Sample User' };
+  next();
+});
+
+// 使用 'id' 参数的路由
+router.get('/user/:id', (req, res) => {
+  // req.user 对象由 .param() 中间件填充
+  res.send(`Hello, ${req.user.name}!`);
 });
 ```
 
-## router.METHOD(path, [callback, ...] callback)
+---
 
-`router` 对象为所有支持的 HTTP 动词提供了相应的方法，这些方法派生自 `app.METHOD`。这些方法允许你为特定的路由和 HTTP 方法定义处理程序。
-
-支持的方法包括 `get`、`post`、`put`、`head`、`delete`、`options`、`trace`、`copy`、`lock`、`mkcol`、`move`、`purge`、`propfind`、`proppatch`、`unlock`、`report`、`mkactivity`、`checkout`、`merge`、`m-search`、`notify`、`subscribe`、`unsubscribe`、`patch` 和 `search`。
-
-```javascript icon=logos:javascript
-// 将处理任何以 /about 结尾的请求
-router.get('/about', function (req, res) {
-  res.send('about');
-});
-
-// 将处理对 /login 的 POST 请求
-router.post('/login', function (req, res) {
-  // 处理登录逻辑
-  res.send('login successful');
-});
-```
-
-要更详细地了解 Express 中的路由，请参阅[路由指南](./guides-routing.md)。
+现在你已经了解如何使用 `express.Router` 来创建模块化的路由处理程序，你可以浏览主要的[应用程序 API 参考](./api-reference-application.md)以了解如何将这些路由器集成到一个完整的 Express 应用中。
